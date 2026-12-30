@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="52" viewBox="0 0 680 52" role="img" aria-labelledby="title">
+  <title id="title">1. Create a dedicated game directory</title>
+  <style>
+    @media (max-width: 540px) {
+      text { font-size: 26px }
+      .progress { display: none }
+    }
+  </style>
+  <rect width="680" height="52" rx="6" fill="#19332b"/>
+  <path d="M0 6Q0 0 6 0H58L42 52H6Q0 52 0 46Z" fill="#f0cd89"/>
+  <text x="25" y="35" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="25" font-weight="bold" fill="#13231f">1</text>
+  <text x="68" y="34" font-family="Verdana, Arial, sans-serif" font-size="22" font-weight="bold" fill="#f3f0dd">Create a dedicated game directory</text>
+  <path class="progress" d="M552 26h96" stroke="#618271" stroke-width="2"/>
+  <g class="progress" fill="#19332b" stroke="#618271" stroke-width="2">
+    <path d="M552 20l6 6-6 6-6-6Z" fill="#f0cd89" stroke="#f0cd89"/>
+    <path d="M576 20l6 6-6 6-6-6Z"/>
+    <path d="M600 20l6 6-6 6-6-6Z"/>
+    <path d="M624 20l6 6-6 6-6-6Z"/>
+    <path d="M648 20l6 6-6 6-6-6Z"/>
+  </g>
+</svg>

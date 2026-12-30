@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="52" viewBox="0 0 680 52" role="img" aria-labelledby="title">
+  <title id="title">Recommended VS Code setup</title>
+  <style>
+    @media (max-width: 540px) {
+      text { font-size: 28px }
+    }
+  </style>
+  <rect width="680" height="52" rx="6" fill="#19332b"/>
+  <g transform="translate(16 12) scale(.87)" fill="none" stroke="#9adbbb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="2" y="4" width="28" height="24" rx="3"/><path d="M2 11h28"/><path stroke="#f0cd89" d="m12 16-4 4 4 4m8-8 4 4-4 4"/>
+  </g>
+  <text x="74" y="34" font-family="Verdana, Arial, sans-serif" font-size="23" font-weight="bold" fill="#9adbbb">Recommended VS Code setup</text>
+  <path d="M58 12v28M624 26h30" stroke="#557965" stroke-width="2"/>
+  <path d="M639 19l7 7-7 7-7-7Z" fill="#f0cd89" stroke="#19332b" stroke-width="2"/>
+</svg>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
-  <title id="title">ToME Coach Log</title>
-  <desc id="desc">A dark forest-green banner with a tactical grid, an open log and a gold awareness marker. Tactical awareness for Tales of Maj'Eyal.</desc>
+  <title id="title">ToME Coach</title>
+  <desc id="desc">Tactical awareness for turn-based combat in Tales of Maj'Eyal. A tactical grid shows a player and a highlighted threat.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop stop-color="#0c1518"/>
@@ -25,7 +25,7 @@
     <path d="M44 68V35h33M1123 265h33v-33" fill="none" stroke="#bd9a63" stroke-width="2.5"/>
     <g font-family="Verdana, Arial, sans-serif">
       <text x="68" y="91" fill="#c4d9ce" font-size="19" font-weight="bold" letter-spacing="3.5">TALES OF MAJ'EYAL</text>
-      <text x="64" y="163" fill="#f3f0dd" font-size="66" font-weight="bold" letter-spacing="-2">ToME <tspan fill="#9adbbb">Coach Log</tspan></text>
+      <text x="64" y="163" fill="#f3f0dd" font-size="66" font-weight="bold" letter-spacing="-2">ToME <tspan fill="#9adbbb">Coach</tspan></text>
       <path d="M68 183h612" stroke="#6c9d87" stroke-opacity=".55"/>
       <text x="68" y="222" fill="#b5c9bf" font-size="20" letter-spacing=".6">Tactical awareness for turn-based combat</text>
     </g>
