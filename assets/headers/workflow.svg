@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="96" viewBox="0 0 820 96" role="img" aria-labelledby="title">
+  <title id="title">Recommended Isolated Development Workflow (Windows)</title>
+  <style>
+    @media (max-width: 540px) {
+      text { font-size: 31px }
+      .map { display: none }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg">
+      <stop stop-color="#0c1518"/>
+      <stop offset="1" stop-color="#1c3930"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="20" patternUnits="userSpaceOnUse" x="648" y="48">
+      <path d="M0 20V0h24" fill="none" stroke="#628b78" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <rect width="820" height="96" rx="8" fill="url(#bg)"/>
+  <path class="map" d="M638 0h174q8 0 8 8v80q0 8-8 8H610Z" fill="url(#grid)" opacity=".45"/>
+  <path class="map" d="M638 0l-28 96M646 0l-28 96" stroke="#547969" opacity=".5"/>
+  <path d="M2 10v76" stroke="#9adbbb" stroke-width="4"/>
+  <rect x="19" y="24" width="48" height="48" rx="8" fill="#1c352e" stroke="#446758"/>
+  <g transform="translate(27 32)" fill="none" stroke="#9adbbb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="2" y="3" width="28" height="21" rx="3"/><path d="M16 24v5m-7 0h14"/><path stroke="#f0cd89" d="m8 9 5 4-5 4m9 0h6"/>
+  </g>
+  <text x="86" y="39" font-size="25" font-weight="bold" font-family="Verdana, Arial, sans-serif" fill="#f3f0dd">Recommended Isolated
+    <tspan x="86" dy="32">Development Workflow <tspan fill="#9adbbb">(Windows)</tspan></tspan>
+  </text>
+  <g class="map" transform="translate(648 48)">
+    <path d="M0 20 24 20 48 0 72 -20 96 -20 120 0" fill="none" stroke="#f0cd89" stroke-width="2" stroke-dasharray="4 4"/>
+    <rect x="-7" y="13" width="14" height="14" rx="2" fill="#9adbbb"/>
+    <circle cx="120" cy="0" r="14" fill="#213d35" stroke="#f0cd89" stroke-width="1.5"/>
+    <path d="M120 -7l7 7-7 7-7-7Z" fill="#f0cd89"/>
+  </g>
+</svg>
