@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="40" viewBox="0 0 460 40" role="img" aria-labelledby="title">
+  <title id="title">Build the addon archive only</title>
+  <path d="M6 0H445L429 40H6Q0 40 0 34V6Q0 0 6 0Z" fill="#162d27"/>
+  <path d="M449 0h5l-16 40h-5Z" fill="#669c83"/>
+  <path d="M456 0h4l-16 40h-4Z" fill="#e6be7c"/>
+  <g transform="translate(11 9) scale(.92)" stroke="#9adbbb" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10M7.5 4.5l9 5"/>
+  </g>
+  <path d="M44 9v22" stroke="#527064"/>
+  <text x="57" y="26" font-family="Verdana, Arial, sans-serif" font-size="17" font-weight="bold" fill="#f3f0dd">Build the addon archive only</text>
+</svg>

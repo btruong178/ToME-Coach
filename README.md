@@ -114,7 +114,9 @@ Once StyLua is installed, Lua files are automatically formatted when saved in th
 
 Run the following commands from the repository root as needed during development:
 
-**Run all Lua tests**
+<a name="cmd-run-tests"></a>
+
+#### ![Run all Lua tests](assets/headers/commands/run-tests.svg)
 
 The test runner discovers every `test_*.lua` file in `tests/` and its subdirectories, runs each in a separate LuaJIT process, and reports the results. Add new test files using the same naming convention.
 
@@ -130,17 +132,16 @@ On macOS or Linux:
 python3 run_tests.py
 ```
 
-To run an individual test, pass its path directly to LuaJIT:
-
-```sh
-luajit tests/test_collector.lua
-```
-
-The runner defaults to LuaJIT. To use a standard Lua 5.1 interpreter instead, append `--lua lua` to the runner command.
+| Option | Purpose |
+| --- | --- |
+| `--lua <executable>` | Choose the Lua interpreter by name or path. The default is `luajit`. Append `--lua lua` to use Lua 5.1 if it is installed as `lua`. |
+| `-h`, `--help` | Show the test runner options and exit. |
 
 Tests use synthetic Lua snapshots; passing them does not establish live-game compatibility. Validate rendered visibility, dynamic talent getters, save integrity, and compatibility using only isolated, disposable offline characters.
 
-**Build the addon archive only**
+<a name="cmd-package"></a>
+
+#### ![Build the addon archive only](assets/headers/commands/package.svg)
 
 On Windows:
 
@@ -154,7 +155,28 @@ On macOS or Linux:
 python3 package_addon.py
 ```
 
-The packaging command creates `tome-coach.teaa` in the repository root without installing it into the game. For automated building and installation into a dedicated test game, follow the [recommended Windows development workflow](#recommended-isolated-development-workflow-windows).
+The packaging command takes no options. It creates `tome-coach.teaa` in the repository root without installing it into the game.
+
+<a name="cmd-install"></a>
+
+#### ![Build and install the addon](assets/headers/commands/install.svg)
+
+On Windows, complete steps 1–3 of the [isolated development workflow](#recommended-isolated-development-workflow-windows) and close the development game. The installer builds and verifies the archive, then replaces only `game\addons\tome-coach.teaa` in the registered game directory.
+
+```powershell
+py -3 dev_install.py
+```
+
+| Option | Purpose |
+| --- | --- |
+| `--game-dir <path>` | Override `TOME_DEV_INSTALL` for this run. The directory must still contain the [registration marker](#3-register-the-separate-installation). |
+| `-h`, `--help` | Show the installer options and exit. |
+
+To specify the isolated game directory explicitly, replace the example path with your own.
+
+```powershell
+py -3 dev_install.py --game-dir "C:\ToME Development\Game"
+```
 
 > Unpublished addons affect online validation; use only disposable offline test characters.
 

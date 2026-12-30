@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="40" viewBox="0 0 460 40" role="img" aria-labelledby="title">
+  <title id="title">Run all Lua tests</title>
+  <path d="M6 0H445L429 40H6Q0 40 0 34V6Q0 0 6 0Z" fill="#162d27"/>
+  <path d="M449 0h5l-16 40h-5Z" fill="#669c83"/>
+  <path d="M456 0h4l-16 40h-4Z" fill="#e6be7c"/>
+  <g transform="translate(11 9) scale(.92)" stroke="#9adbbb" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 12 3 3 7-7"/>
+  </g>
+  <path d="M44 9v22" stroke="#527064"/>
+  <text x="57" y="26" font-family="Verdana, Arial, sans-serif" font-size="17" font-weight="bold" fill="#f3f0dd">Run all Lua tests</text>
+</svg>
