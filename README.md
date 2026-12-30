@@ -8,9 +8,9 @@
 
 A tactical coaching addon in development for **Tales of Maj’Eyal (ToME) 1.7.6**.
 
-ToME Coach is designed to make challenging encounters easier to understand while preserving player control. Its planned in-game log will automatically highlight relevant threats and tactical opportunities, supporting informed decision-making and a better understanding of game mechanics.
+ToME Coach is designed to make challenging encounters easier to understand while preserving player control. Its planned interface will automatically highlight relevant threats and tactical opportunities, supporting informed decision-making and a better understanding of game mechanics.
 
-> **Development status:** Early prototype. The game-state collector is implemented, but the coaching rules and in-game log interface are not yet available. This is not a playable release of the addon.
+> **Development status:** Early prototype. The game-state collector is implemented, but the coaching rules and user interface are not yet available. This is not a playable release of the addon.
 
 <a name="table-of-contents"></a>
 
@@ -52,7 +52,7 @@ ToME Coach is intended to be informational and read-only. It will use determinis
 
 ## ![Current implementation](assets/headers/current-implementation.svg)
 
-The Lua collector returns an in-memory snapshot of player stats and resources, visible actors, talents and cooldowns, timed effects, visible hazards, and recent game log messages. The collector has a synthetic test fixture and a packaging script. Live-game compatibility, visibility behavior, and performance still need verification.
+The Lua collector returns an in-memory snapshot of player stats and resources, visible actors, talents and cooldowns, timed effects, visible hazards, and recent in-game messages. The collector has a synthetic test fixture and a packaging script. Live-game compatibility, visibility behavior, and performance still need verification.
 
 <a name="development-setup"></a>
 
@@ -161,7 +161,7 @@ The packaging command takes no options. It creates `tome-coach.teaa` in the repo
 
 #### ![Build and install the addon](assets/headers/commands/install.svg)
 
-On Windows, complete steps 1–3 of the [isolated development workflow](#recommended-isolated-development-workflow-windows) and close the development game. The installer builds and verifies the archive, then replaces only `game\addons\tome-coach.teaa` in the registered game directory.
+Command after completing steps in [isolated development workflow](#recommended-isolated-development-workflow-windows) and close the development game. The installer builds and verifies the archive, then replaces only `game\addons\tome-coach.teaa` in the registered game directory.
 
 ```powershell
 py -3 dev_install.py
@@ -266,7 +266,7 @@ The launch arguments serve the following purposes:
 
 - `--home`: Redirects settings and saves to the development profile.
 - `--no-steam`: Disables Steam integration.
-- `--flush-stdout`: Writes diagnostic output promptly to the game log.
+- `--flush-stdout`: Flushes diagnostic output promptly.
 
 Once the game reaches the main menu, confirm that `Profile\T-Engine\4.0` exists. Enable **Developer Mode** and **Disable all connectivity** in the game options.
 
@@ -357,7 +357,7 @@ Once the isolated development environment is set up, repeat this workflow whenev
    ```
 
 4. Launch the game using the development shortcut and test the changes with a disposable character.
-5. Review the results and check `Game\te4_log.txt` for errors if needed. Repeat the loop as necessary.
+5. Review the results and check the game's diagnostic output for errors if needed. Repeat the loop as necessary.
 
 Steps 1–3 of the initial setup do not need to be repeated unless the development installation or profile location changes.
 
