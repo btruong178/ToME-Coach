@@ -1,15 +1,7 @@
--- ToME Coach's read-only tactical snapshot collector.
--- Read capture() at the bottom first, then follow its calls into the sections above.
--- All implementation helpers are local; only capture and visible are public.
+-- [Overview] Build a tactical snapshot of the game state visible to the player.
+-- Each snapshot combines player stats, visible actors, terrain, hazards, and recent log messages.
 
--- ============================================================================
--- 1. Shared value and method helpers
--- ============================================================================
-
--- Extract plain values from T-Engine objects without copying internal references.
-
--- Call an optional engine method with its receiver and any arguments.
--- pcall protects against getter errors; it does not prevent side effects.
+-- [Helper] Call an engine method and return nil if it is missing or fails.
 local function call_method(object, method_name, ...)
   if not object or type(object[method_name]) ~= "function" then
     return nil
@@ -22,7 +14,7 @@ local function call_method(object, method_name, ...)
   return nil
 end
 
--- Preserve false and zero; unsupported types become nil.
+-- [Helper] Keep only numbers, booleans, and strings.
 local function primitive_value(value)
   local value_type = type(value)
   if value_type == "number" or value_type == "boolean" or value_type == "string" then
@@ -31,7 +23,7 @@ local function primitive_value(value)
   return nil
 end
 
--- Strip T-Engine inline color markup from display text.
+-- [Helper] Strip T-Engine color markup from display text.
 local function plain_text(value)
   if value == nil then
     return nil
@@ -40,7 +32,7 @@ local function plain_text(value)
   return cleaned_text
 end
 
--- Copy an explicit allowlist of fields, not the entire engine object.
+-- [Helper] Copy primitive values from selected fields.
 local function pick_fields(object, field_names)
   local fields = {}
   if object then
@@ -51,8 +43,7 @@ local function pick_fields(object, field_names)
   return fields
 end
 
--- Copy only primitive data and optionally descend into plain tables.
--- Internal fields and engine class objects are excluded from the snapshot.
+-- [Helper] Copy values to a depth limit, skipping internal fields and nested engine objects.
 local function copy_values(source, remaining_depth)
   local copied_values = {}
   if type(source) ~= "table" then
@@ -72,18 +63,12 @@ local function copy_values(source, remaining_depth)
   return copied_values
 end
 
--- Stable string ordering makes repeated snapshots and tests predictable.
+-- [Helper] Order talent and effect records by ID.
 local function compare_record_ids(first, second)
   return first.id < second.id
 end
 
--- ============================================================================
--- 2. Talent records
--- ============================================================================
-
--- Talent metadata and current cooldowns; no talent is activated here.
-
--- Only literal costs are copied. Do not evaluate arbitrary cost functions.
+-- [Collector] Read static resource costs without evaluating cost functions.
 local function collect_resource_costs(actor, definition)
   local costs = {}
   for _, resource in ipairs(actor.resources_def or {}) do
@@ -95,7 +80,9 @@ local function collect_resource_costs(actor, definition)
   return costs
 end
 
+-- [Collector] Record a talent's level, range, costs, cooldown, and sustain state.
 local function collect_talent(actor, talent_id, raw_level, definition)
+  -- [State] Combine the talent definition with the actor's level, cooldown, and sustain state.
   local record = {
     id = tostring(talent_id),
     name = plain_text(definition.name),
@@ -107,20 +94,21 @@ local function collect_talent(actor, talent_id, raw_level, definition)
     sustained = (actor.sustain_talents or {})[talent_id] ~= nil,
   }
 
-  -- Literal metadata is safe; dynamic UI getters still need live-game verification.
+  -- [Usage] Gather targeting, timing, and resource requirements.
   record.range = primitive_value(call_method(actor, "getTalentRange", definition))
   record.radius = primitive_value(call_method(actor, "getTalentRadius", definition))
   record.base_cooldown = primitive_value(call_method(actor, "getTalentCooldown", definition))
   record.resource_costs = collect_resource_costs(actor, definition)
   record.speed = primitive_value(definition.speed)
   record.no_energy = primitive_value(definition.no_energy)
+
+  -- [Cooldown] A talent with zero cooldown may still be unusable.
   record.is_cooling_down = record.cooldown_remaining > 0
   record.description = type(definition.info) == "string" and plain_text(definition.info) or nil
   return record
 end
 
---- Collect known, non-hidden talents in stable ID order.
---- A zero cooldown means no recorded cooldown, not necessarily usable.
+-- [Collector] List learned, non-hidden talents in ID order.
 local function collect_talents(actor)
   local talents = {}
   for talent_id, raw_level in pairs(actor.talents or {}) do
@@ -133,13 +121,6 @@ local function collect_talents(actor)
   return talents
 end
 
--- ============================================================================
--- 3. Actor records: stats, resources, effects, and talents
--- ============================================================================
-
--- Actor records are used for both the player and other visible actors.
-
--- Engine field and getter names are kept verbatim as snapshot keys.
 local STAT_FIELDS = {
   "life",
   "max_life",
@@ -219,25 +200,30 @@ local DAMAGE_TYPES = {
   "TEMPORAL",
 }
 
+-- [Collector] Gather combat stats, resistances, and damage modifiers.
 local function collect_stats(actor)
+  -- [Attributes] Combine stored fields with values from optional engine getters.
   local stats = pick_fields(actor, STAT_FIELDS)
   for _, getter_name in ipairs(STAT_GETTERS) do
     stats[getter_name] = primitive_value(call_method(actor, getter_name))
   end
 
+  -- [Resistances] Keep base values alongside effective resistance by damage type.
   stats.resists = copy_values(actor.resists, 0)
   stats.effective_resists = {}
   for _, damage_type in ipairs(DAMAGE_TYPES) do
     stats.effective_resists[damage_type] =
       primitive_value(call_method(actor, "combatGetResist", damage_type))
   end
+
+  -- [Modifiers] Capture penetration, damage bonuses, and affinities.
   stats.resists_pen = copy_values(actor.resists_pen, 0)
   stats.inc_damage = copy_values(actor.inc_damage, 0)
   stats.damage_affinity = copy_values(actor.damage_affinity, 0)
   return stats
 end
 
--- Resource definitions tell us which engine getters belong to each resource.
+-- [Collector] Record current values, limits, and regeneration for visible resources.
 local function collect_resources(actor)
   local resources = {}
   for _, definition in ipairs(actor.resources_def or {}) do
@@ -257,7 +243,7 @@ local function collect_resources(actor)
   return resources
 end
 
--- Active effects live in actor.tmp; tempeffect_def supplies their metadata.
+-- [Collector] Combine active effects with their definitions, durations, and parameters.
 local function collect_effects(actor)
   local effects = {}
   for effect_id, effect in pairs(actor.tmp or {}) do
@@ -277,10 +263,11 @@ local function collect_effects(actor)
   return effects
 end
 
---- Return a new actor record; the caller is responsible for visibility checks.
+-- [Collector] Combine an actor's identity, stats, resources, effects, and talents.
 local function collect_actor(actor)
   local descriptor = actor.descriptor or {}
   return {
+    -- [Identity] Record the actor's identifiers, classification, and progression.
     uid = primitive_value(actor.uid),
     name = plain_text(call_method(actor, "getName") or actor.name),
     level = actor.level,
@@ -289,12 +276,16 @@ local function collect_actor(actor)
     subtype = primitive_value(actor.subtype),
     race = primitive_value(descriptor.subrace),
     class = primitive_value(descriptor.subclass),
+
+    -- [State] Record position, health, and remaining summon time.
     x = actor.x,
     y = actor.y,
     life = actor.life,
     max_life = actor.max_life,
     dead = actor.dead and true or false,
     summon_time = primitive_value(actor.summon_time),
+
+    -- [Combat] Attach the actor's detailed combat records.
     stats = collect_stats(actor),
     resources = collect_resources(actor),
     effects = collect_effects(actor),
@@ -302,28 +293,21 @@ local function collect_actor(actor)
   }
 end
 
--- ============================================================================
--- 4. Actor perception
--- ============================================================================
-
--- Actor-level perception only. The map collector checks tile visibility first.
-
 local CONCEALMENT_FIELDS = { "stealth", "invisible", "concealment" }
 
--- This predicate is used only after the tile passes rendered field-of-view checks.
--- Uncached perception checks can roll RNG, so never call canSee ourselves.
+-- [Collector] Check actor visibility on a visible tile without a new perception roll.
 local function is_actor_visible(player, actor)
   if actor == player then
     return true
   end
 
-  -- T-Engine stores default perception checks under the "nil/nil" cache key.
+  -- [Perception] Use the engine's cached result when available.
   local cached_visibility = player.can_see_cache and player.can_see_cache[actor]
   if cached_visibility and cached_visibility["nil/nil"] then
     return cached_visibility["nil/nil"][1] == true
   end
 
-  -- Without a cached result, conservatively exclude concealment and blindness.
+  -- [Fallback] Without a cached result, blindness or concealment hides the actor.
   if player.blind and player.blind ~= 0 then
     return false
   end
@@ -335,13 +319,7 @@ local function is_actor_visible(player, actor)
   return true
 end
 
--- ============================================================================
--- 5. Visible terrain, actors, and hazards
--- ============================================================================
-
--- Read rendered terrain, visible actors, and visible hazard cells.
-
--- The engine uses a flattened numeric index for rendered field-of-view cells.
+-- [Collector] List visible map cells in ascending index order.
 local function collect_seen_indices(game_map)
   local seen_indices = {}
   for index, tile_visibility in pairs(game_map.seens or {}) do
@@ -353,7 +331,7 @@ local function collect_seen_indices(game_map)
   return seen_indices
 end
 
--- Dynamic terrain flags are left unknown rather than invoking engine callbacks.
+-- [Collector] Record terrain and flag dynamic movement or sight rules without running them.
 local function collect_tile(game_map, x, y)
   local terrain = game_map(x, y, game_map.TERRAIN)
   local tile = {
@@ -375,6 +353,7 @@ local function collect_tile(game_map, x, y)
   return tile
 end
 
+-- [Collector] Add reaction, distance from the player, and summoner ID to an actor record.
 local function collect_visible_actor(actor, player, x, y)
   local record = collect_actor(actor)
   record.reaction = call_method(actor, "reactionToward", player)
@@ -384,18 +363,20 @@ local function collect_visible_actor(actor, player, x, y)
   return record
 end
 
---- Return visible tile records and visible living actors as two separate lists.
+-- [Collector] Gather visible tiles and record each living non-player actor in view once.
 local function collect_visible_map(game_map, player)
   local visible_tiles = {}
   local visible_actors = {}
   local actors_seen = {}
 
+  -- [Tiles] Convert visible cell indices to coordinates within the map bounds.
   for _, index in ipairs(collect_seen_indices(game_map)) do
-    -- Flat index = x + y * map width (zero-based coordinates).
     local x = index % game_map.w
     local y = math.floor(index / game_map.w)
     if x >= 0 and y >= 0 and x < game_map.w and y < game_map.h then
       local tile = collect_tile(game_map, x, y)
+
+      -- [Actors] Link each visible, living non-player actor to its first recorded tile.
       local actor = game_map(x, y, game_map.ACTOR)
       if
         actor
@@ -415,6 +396,7 @@ local function collect_visible_map(game_map, player)
   return visible_tiles, visible_actors
 end
 
+-- [Helper] Order cells by x coordinate, then by y coordinate.
 local function compare_coordinates(first, second)
   if first.x == second.x then
     return first.y < second.y
@@ -422,10 +404,11 @@ local function compare_coordinates(first, second)
   return first.x < second.x
 end
 
---- Collect area effects, keeping only their rendered cells.
+-- [Collector] Record only the visible portion of each hazard.
 local function collect_hazards(game_map)
   local hazards = {}
   for _, effect in ipairs(game_map.effects or {}) do
+    -- [Visibility] Keep only the effect's cells within the player's view.
     local visible_cells = {}
     for x, column in pairs(effect.grids or {}) do
       for y, _ in pairs(column) do
@@ -435,7 +418,7 @@ local function collect_hazards(game_map)
       end
     end
 
-    -- Do not expose cells belonging to hazards outside the player's field of view.
+    -- [Hazards] Attach effect details only when at least one cell is visible.
     if #visible_cells > 0 then
       table.sort(visible_cells, compare_coordinates)
       hazards[#hazards + 1] = {
@@ -451,14 +434,10 @@ local function collect_hazards(game_map)
   return hazards
 end
 
--- ============================================================================
--- 6. Public snapshot API and recent log
--- ============================================================================
-
 local collector = {}
 local RECENT_LOG_LIMIT = 40
 
--- Read the existing log display; no log is opened or written by the collector.
+-- [Collector] Read recent game log messages as plain text.
 local function collect_recent_log(game_state)
   local recent_log = {}
   local log_display = game_state.uiset and game_state.uiset.logdisplay
@@ -468,12 +447,11 @@ local function collect_recent_log(game_state)
   return recent_log
 end
 
---- Capture a new tactical snapshot from the current T-Engine game object.
---- Returns nil before the player and map are ready (e.g. during loading).
---- The snapshot is intended for later rules, not for writing back to the game.
+-- [Collector] Build a tactical snapshot or return nil until the player and map are ready.
 ---@param game_state table?
 ---@return table?
 function collector.capture(game_state)
+  -- [Validation] Skip capture until the player has a position and the map is ready.
   if not game_state or not game_state.player or not game_state.player.x then
     return nil
   end
@@ -481,10 +459,10 @@ function collector.capture(game_state)
     return nil
   end
 
+  -- [Context] Record the turn, zone, player, and map dimensions.
   local player = game_state.player
   local game_map = game_state.level.map
 
-  -- Collect the player first, then the surroundings, hazards, and combat log.
   local snapshot = {
     game_version = "1.7.6",
     engine_turn = game_state.turn,
@@ -497,12 +475,13 @@ function collector.capture(game_state)
     map = { width = game_map.w, height = game_map.h },
   }
 
+  -- [Surroundings] Add visible terrain, actors, hazards, and recent log messages.
   snapshot.map.visible_tiles, snapshot.actors = collect_visible_map(game_map, player)
   snapshot.map.hazards = collect_hazards(game_map)
   snapshot.recent_log = collect_recent_log(game_state)
   return snapshot
 end
 
--- An actor-specific perception check, not a field-of-view check on its own.
+--- Callers check tile visibility before checking actor perception.
 collector.visible = is_actor_visible
 return collector
