@@ -37,7 +37,7 @@ scenario.map.finished = false
 assert(collector.capture(scenario.game_state) == nil, "unfinished map")
 assert(scenario.perception_calls() == 0, "never make fresh perception checks")
 -- The single-file collector does not depend on a virtual module loader.
-local engine_entry = assert(loadfile("tome-coach-log/data/collector.lua"))
+local engine_entry = assert(loadfile("tome-coach/data/collector.lua"))
 local engine_environment = setmetatable({
   loadfile = function()
     error("collector must not load another file")

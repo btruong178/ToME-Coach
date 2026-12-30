@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package Coach Log and install it into a marked, isolated ToME 1.7.6 copy."""
+"""Package ToME Coach and install it into a marked, isolated ToME 1.7.6 copy."""
 import argparse
 import os
 from pathlib import Path
@@ -10,13 +10,13 @@ from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
-MARKER = "ToME Coach Log development installation 1.7.6"
-ARCHIVE = "tome-coach-log.teaa"
+MARKER = "ToME Coach development installation 1.7.6"
+ARCHIVE = "tome-coach.teaa"
 
 
 def install(game_dir: Path) -> Path:
     game_dir = game_dir.resolve(strict=True)
-    marker = game_dir / ".coach-log-dev-install"
+    marker = game_dir / ".coach-dev-install"
     if not marker.is_file() or marker.read_text(encoding="utf-8").strip() != MARKER:
         raise ValueError("Refusing to install: choose a dedicated, marked development copy.")
     if not (game_dir / "game" / "engines" / "te4-1.7.6.teae").is_file():
@@ -36,7 +36,7 @@ def install(game_dir: Path) -> Path:
         if "init.lua" not in archive.namelist() or archive.testzip() is not None:
             raise ValueError("The generated addon archive is invalid.")
 
-    # Replace only Coach Log after packaging and copying complete successfully.
+    # Replace only ToME Coach after packaging and copying complete successfully.
     with NamedTemporaryFile(dir=addons, suffix=".tmp", delete=False) as temporary:
         temp = Path(temporary.name)
     try:

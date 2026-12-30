@@ -2,7 +2,7 @@
 local support = {}
 
 function support.load_collector()
-  return assert(loadfile("tome-coach-log/data/collector.lua"))()
+  return assert(loadfile("tome-coach/data/collector.lua"))()
 end
 
 return support

@@ -1,4 +1,4 @@
-![ToME Coach Log](assets/banner.svg)
+![ToME Coach](assets/banner.svg)
 
 ![Lua](https://img.shields.io/badge/Lua-5.1-2C2D72?style=for-the-badge&logo=lua&logoColor=white)
 ![LuaJIT](https://img.shields.io/badge/LuaJIT-2.1-2C2D72?style=for-the-badge)
@@ -8,7 +8,7 @@
 
 A tactical coaching addon in development for **Tales of Maj’Eyal (ToME) 1.7.6**.
 
-Coach Log is designed to make challenging encounters easier to understand while preserving player control. Its planned in-game log will automatically highlight relevant threats and tactical opportunities, supporting informed decision-making and a better understanding of game mechanics.
+ToME Coach is designed to make challenging encounters easier to understand while preserving player control. Its planned in-game log will automatically highlight relevant threats and tactical opportunities, supporting informed decision-making and a better understanding of game mechanics.
 
 > **Development status:** Early prototype. The game-state collector is implemented, but the coaching rules and in-game log interface are not yet available. This is not a playable release of the addon.
 
@@ -46,7 +46,7 @@ Coach Log is designed to make challenging encounters easier to understand while 
 
 ## ![Design principles](assets/headers/design-principles.svg)
 
-Coach Log is intended to be informational and read-only. It will use deterministic Lua rules rather than external AI services. It will not automate player actions, alter combat, modify saves, send game data over a network, or intentionally reveal hidden enemies. Provides information only in the scope of what the player can see. Anything this tool is able to do should be replicable by a player manually. No validation bypasses or hidden creature scanning should be introduced.
+ToME Coach is intended to be informational and read-only. It will use deterministic Lua rules. It will not automate player actions, alter combat, modify saves, send game data over a network, or intentionally reveal hidden enemies. Provides information only in the scope of what the player can see. Anything this tool is able to do should be replicable by a player manually. No validation bypasses or hidden creature scanning should be introduced.
 
 <a name="current-implementation"></a>
 
@@ -89,8 +89,8 @@ On macOS or Linux, use `python3 --version` instead.
 Run these commands once to create a local copy of the repository:
 
 ```sh
-git clone https://github.com/btruong178/ToME-Coach-Log.git
-cd ToME-Coach-Log
+git clone https://github.com/btruong178/ToME-Coach.git
+cd ToME-Coach
 ```
 
 <a name="recommended-vs-code-setup"></a>
@@ -154,7 +154,7 @@ On macOS or Linux:
 python3 package_addon.py
 ```
 
-The packaging command creates `tome-coach-log.teaa` in the repository root without installing it into the game. For automated building and installation into a dedicated test game, follow the [recommended Windows development workflow](#recommended-isolated-development-workflow-windows).
+The packaging command creates `tome-coach.teaa` in the repository root without installing it into the game. For automated building and installation into a dedicated test game, follow the [recommended Windows development workflow](#recommended-isolated-development-workflow-windows).
 
 > Unpublished addons affect online validation; use only disposable offline test characters.
 
@@ -260,7 +260,7 @@ See the [debugging guide](https://te4.org/wiki/Debugging) and [command-line argu
 
 Register the development game directory so the addon installation script can safely locate it. This is a one-time setup that creates:
 
-- A `.coach-log-dev-install` marker file identifying the dedicated game installation.
+- A `.coach-dev-install` marker file identifying the dedicated game installation.
 - A `TOME_DEV_INSTALL` environment variable storing its directory path.
 
 Close the development game, open PowerShell, and replace the placeholder with your development game directory before running the following commands:
@@ -271,8 +271,8 @@ Close the development game, open PowerShell, and replace the placeholder with yo
 $gameDir = "<insert development game directory here>"
 
 # Create the marker file required by the addon installer.
-Set-Content -LiteralPath (Join-Path $gameDir ".coach-log-dev-install") `
-    -Value "ToME Coach Log development installation 1.7.6" -Encoding ASCII -ErrorAction Stop
+Set-Content -LiteralPath (Join-Path $gameDir ".coach-dev-install") `
+    -Value "ToME Coach development installation 1.7.6" -Encoding ASCII -ErrorAction Stop
 
 # Save the directory for future terminal sessions.
 [Environment]::SetEnvironmentVariable("TOME_DEV_INSTALL", $gameDir, "User")
@@ -289,15 +289,15 @@ Restart any open code editors or terminals if needed to pick up the new environm
 
 #### ![4. Build and install the addon](assets/headers/workflow-4.svg)
 
-ToME loads addons from `.teaa` archives in its `game\addons` directory. The `dev_install.py` script builds, verifies, and installs the Coach Log archive into the registered development game.
+ToME loads addons from `.teaa` archives in its `game\addons` directory. The `dev_install.py` script builds, verifies, and installs the ToME Coach archive into the registered development game.
 
-With the development game closed, open PowerShell in the Coach Log repository root and run:
+With the development game closed, open PowerShell in the ToME Coach repository root and run:
 
 ```powershell
 py -3 dev_install.py
 ```
 
-The script uses `TOME_DEV_INSTALL` to locate the development game and replaces only `Game\game\addons\tome-coach-log.teaa`. It refuses unmarked installations and installations without the 1.7.6 engine archive.
+The script uses `TOME_DEV_INSTALL` to locate the development game and replaces only `Game\game\addons\tome-coach.teaa`. It refuses unmarked installations and installations without the 1.7.6 engine archive.
 
 Alternatively, specify the development game directory explicitly:
 
@@ -345,4 +345,4 @@ Steps 1–3 of the initial setup do not need to be repeated unless the developme
 
 Bug reports and feature suggestions are welcome through GitHub Issues. Reports should include the game version, a description of the situation, and steps to reproduce the issue where applicable. Personal information and private save files should not be included.
 
-Coach Log is an independent community project, not an official Tales of Maj’Eyal addon or product of the game's developers.
+ToME Coach is an independent community project, not an official Tales of Maj’Eyal addon or product of the game's developers.

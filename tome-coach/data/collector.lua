@@ -1,4 +1,4 @@
--- Coach Log's read-only tactical snapshot collector.
+-- ToME Coach's read-only tactical snapshot collector.
 -- Read capture() at the bottom first, then follow its calls into the sections above.
 -- All implementation helpers are local; only capture and visible are public.
 
