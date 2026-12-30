@@ -8,9 +8,9 @@
 
 A tactical coaching addon in development for **Tales of Maj’Eyal (ToME) 1.7.6**.
 
-ToME Coach is designed to make challenging encounters easier to understand while preserving player control. Its planned in-game log will automatically highlight relevant threats and tactical opportunities, supporting informed decision-making and a better understanding of game mechanics.
+ToME Coach is designed to make challenging encounters easier to understand while preserving player control. Its planned interface will automatically highlight relevant threats and tactical opportunities, supporting informed decision-making and a better understanding of game mechanics.
 
-> **Development status:** Early prototype. The game-state collector is implemented, but the coaching rules and in-game log interface are not yet available. This is not a playable release of the addon.
+> **Development status:** Early prototype. The game-state collector is implemented, but the coaching rules and user interface are not yet available. This is not a playable release of the addon.
 
 <a name="table-of-contents"></a>
 
@@ -52,7 +52,7 @@ ToME Coach is intended to be informational and read-only. It will use determinis
 
 ## ![Current implementation](assets/headers/current-implementation.svg)
 
-The Lua collector returns an in-memory snapshot of player stats and resources, visible actors, talents and cooldowns, timed effects, visible hazards, and recent game log messages. The collector has a synthetic test fixture and a packaging script. Live-game compatibility, visibility behavior, and performance still need verification.
+The Lua collector returns an in-memory snapshot of player stats and resources, visible actors, talents and cooldowns, timed effects, visible hazards, and recent in-game messages. The collector has a synthetic test fixture and a packaging script. Live-game compatibility, visibility behavior, and performance still need verification.
 
 <a name="development-setup"></a>
 
@@ -114,7 +114,9 @@ Once StyLua is installed, Lua files are automatically formatted when saved in th
 
 Run the following commands from the repository root as needed during development:
 
-**Run all Lua tests**
+<a name="cmd-run-tests"></a>
+
+#### ![Run all Lua tests](assets/headers/commands/run-tests.svg)
 
 The test runner discovers every `test_*.lua` file in `tests/` and its subdirectories, runs each in a separate LuaJIT process, and reports the results. Add new test files using the same naming convention.
 
@@ -130,17 +132,16 @@ On macOS or Linux:
 python3 run_tests.py
 ```
 
-To run an individual test, pass its path directly to LuaJIT:
-
-```sh
-luajit tests/test_collector.lua
-```
-
-The runner defaults to LuaJIT. To use a standard Lua 5.1 interpreter instead, append `--lua lua` to the runner command.
+| Option | Purpose |
+| --- | --- |
+| `--lua <executable>` | Choose the Lua interpreter by name or path. The default is `luajit`. Append `--lua lua` to use Lua 5.1 if it is installed as `lua`. |
+| `-h`, `--help` | Show the test runner options and exit. |
 
 Tests use synthetic Lua snapshots; passing them does not establish live-game compatibility. Validate rendered visibility, dynamic talent getters, save integrity, and compatibility using only isolated, disposable offline characters.
 
-**Build the addon archive only**
+<a name="cmd-package"></a>
+
+#### ![Build the addon archive only](assets/headers/commands/package.svg)
 
 On Windows:
 
@@ -154,7 +155,28 @@ On macOS or Linux:
 python3 package_addon.py
 ```
 
-The packaging command creates `tome-coach.teaa` in the repository root without installing it into the game. For automated building and installation into a dedicated test game, follow the [recommended Windows development workflow](#recommended-isolated-development-workflow-windows).
+The packaging command takes no options. It creates `tome-coach.teaa` in the repository root without installing it into the game.
+
+<a name="cmd-install"></a>
+
+#### ![Build and install the addon](assets/headers/commands/install.svg)
+
+Command after completing steps in [isolated development workflow](#recommended-isolated-development-workflow-windows) and close the development game. The installer builds and verifies the archive, then replaces only `game\addons\tome-coach.teaa` in the registered game directory.
+
+```powershell
+py -3 dev_install.py
+```
+
+| Option | Purpose |
+| --- | --- |
+| `--game-dir <path>` | Override `TOME_DEV_INSTALL` for this run. The directory must still contain the [registration marker](#3-register-the-separate-installation). |
+| `-h`, `--help` | Show the installer options and exit. |
+
+To specify the isolated game directory explicitly, replace the example path with your own.
+
+```powershell
+py -3 dev_install.py --game-dir "C:\ToME Development\Game"
+```
 
 > Unpublished addons affect online validation; use only disposable offline test characters.
 
@@ -244,7 +266,7 @@ The launch arguments serve the following purposes:
 
 - `--home`: Redirects settings and saves to the development profile.
 - `--no-steam`: Disables Steam integration.
-- `--flush-stdout`: Writes diagnostic output promptly to the game log.
+- `--flush-stdout`: Flushes diagnostic output promptly.
 
 Once the game reaches the main menu, confirm that `Profile\T-Engine\4.0` exists. Enable **Developer Mode** and **Disable all connectivity** in the game options.
 
@@ -335,7 +357,7 @@ Once the isolated development environment is set up, repeat this workflow whenev
    ```
 
 4. Launch the game using the development shortcut and test the changes with a disposable character.
-5. Review the results and check `Game\te4_log.txt` for errors if needed. Repeat the loop as necessary.
+5. Review the results and check the game's diagnostic output for errors if needed. Repeat the loop as necessary.
 
 Steps 1–3 of the initial setup do not need to be repeated unless the development installation or profile location changes.
 
